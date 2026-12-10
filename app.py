@@ -8,11 +8,18 @@ import ta
 import pytz 
 from streamlit_gsheets import GSheetsConnection
 from datetime import datetime, timedelta
+from aegis_theme import (
+    inject_aegis_theme,
+    render_login_3d_banner,
+    render_aegis_3d_hero,
+    style_altair_dark,
+)
 
 # ==========================================
 # 0. 기본 설정 & 보안 (Security)
 # ==========================================
-st.set_page_config(page_title="Project Aegis V26.5", layout="wide")
+st.set_page_config(page_title="Project Aegis V26.5", page_icon="🛡️", layout="wide")
+inject_aegis_theme()
 
 # 🔒 로그인 시스템
 def check_password():
@@ -20,12 +27,15 @@ def check_password():
     if "APP_PASSWORD" not in st.secrets:
         st.warning("⚠️ 'secrets.toml'에 'APP_PASSWORD'가 설정되지 않았습니다."); return
     if not st.session_state["authenticated"]:
-        st.title("🔒 Project Aegis")
-        user_input = st.text_input("🔑 접속 암호를 입력하세요:", type="password")
-        if st.button("로그인"):
-            if user_input == st.secrets["APP_PASSWORD"]:
-                st.session_state["authenticated"] = True; st.rerun()
-            else: st.error("암호가 틀렸습니다.")
+        _, mid_col, _ = st.columns([1.15, 1.5, 1.15])
+        with mid_col:
+            render_login_3d_banner()
+            st.markdown('<div class="aegis-login-caption">Authorized Operator Access Only</div>', unsafe_allow_html=True)
+            user_input = st.text_input("🔑 접속 암호를 입력하세요:", type="password")
+            if st.button("로그인", type="primary", use_container_width=True):
+                if user_input == st.secrets["APP_PASSWORD"]:
+                    st.session_state["authenticated"] = True; st.rerun()
+                else: st.error("암호가 틀렸습니다.")
         st.stop()
 
 check_password()
@@ -614,21 +624,8 @@ def show_strategy_guide():
     """)
 
 # ==========================================
-# 3. 로딩 및 메인 UI
+# 3. 데이터 로드
 # ==========================================
-st.title("🛡️ Project Aegis V26.5 (Tactical Strike)")
-with st.expander("📖 Aegis Master Score 작동 원리 (Introduction)"):
-    st.markdown("""
-    **Project Aegis**는 매월 일정한 현금 흐름을 바탕으로 우량 ETF를 모아가는 장기 퀀트 시스템입니다.
-    봇은 6가지 핵심 요소를 실시간으로 계산하여 **총점 100점** 돌파 시, 비싼 환율과 수수료를 감수하고 전략적 매수를 강행합니다.
-
-    * **📈 시장 기회 (Max 60점):** RSI, VIX, 200일 이동평균선을 분석해 시장의 바겐세일 정도를 수치화합니다. (VIX 교차 검증 적용)
-    * **⚖️ 포트폴리오 밸런스 (Max 30점):** 설정된 목표 비중 대비 현재 비중이 쪼그라든 종목에 가산점을 부여해 우선 매수합니다.
-    * **⏳ 시간 압박 (Max 50점):** 매월 5일 자본 투입 후, 시간이 지날수록 점수가 상승하여 기계적 적립식 매수를 유도합니다.
-    * **📉 환율 페널티 (Max -50점) / 저환율 보너스 (Max +15점):** 기준선(평단×0.15 + 60일평균×0.85)보다 비싸면 감점, 싸면 가점.
-    * **🎯 전술적 타격대(QLD):** 평소엔 방어(SGOV)하다가, 진성 폭락장(VIX 25↑)에만 위성 자금(20%)으로 2배 레버리지를 공격적으로 줍줍합니다.
-    """)
-
 sheet_name = "Sheet1"
 try: conn.read(spreadsheet=SHEET_URL, worksheet="Sheet1", ttl=0, usecols=[0])
 except: sheet_name = "시트1"
@@ -691,6 +688,7 @@ with st.sidebar.expander("🎯 포트폴리오 목표 설정", expanded=True):
         target_sgov = st.slider("SGOV (방어)", 0, 100, ai_sgov, disabled=True)
         target_qld  = st.slider("QLD (전술위성)", 0, 100, ai_qld, disabled=True)
     else:
+        ai_mode = "Manual"
         st.caption("수동 설정 모드")
         target_qqqm = st.slider("QQQM (성장)", 0, 100, 45, 5)
         target_spym = st.slider("SPYM (안정)", 0, 100, 30, 5)
@@ -813,9 +811,11 @@ elif mode == "🗑️ 데이터 관리":
 st.sidebar.markdown("---")
 if st.sidebar.button("📖 전략 가이드 보기", use_container_width=True):
     show_strategy_guide()
-if st.sidebar.button("🔔 텔레그램 테스트"): send_test_message()
+if st.sidebar.button("🔔 텔레그램 테스트", use_container_width=True): send_test_message()
 
-# 메인 대시보드 계산
+# ==========================================
+# 5. 메인 대시보드 계산 & 3D 히어로 배너
+# ==========================================
 current_holdings = {}
 total_stock_val_krw = 0
 asset_details = []
@@ -836,6 +836,32 @@ total_deposit = wallet_data['Net_Principal']
 total_asset = total_stock_val_krw + wallet_data['KRW'] + (wallet_data['USD'] * krw_rate)
 net_profit = total_asset - total_deposit
 profit_rate = (net_profit / total_deposit * 100) if total_deposit > 0 else 0
+
+render_aegis_3d_hero(
+    ai_mode=ai_mode,
+    target_qqqm=target_qqqm,
+    target_spym=target_spym,
+    target_sgov=target_sgov,
+    target_qld=target_qld,
+    vix_val=vix_val,
+    q_rsi=q_rsi,
+    krw_rate=krw_rate,
+    total_asset=total_asset,
+    profit_rate=profit_rate,
+    use_autopilot=use_autopilot,
+)
+
+with st.expander("📖 Aegis Master Score 작동 원리 (Introduction)"):
+    st.markdown("""
+    **Project Aegis**는 매월 일정한 현금 흐름을 바탕으로 우량 ETF를 모아가는 장기 퀀트 시스템입니다.
+    봇은 6가지 핵심 요소를 실시간으로 계산하여 **총점 100점** 돌파 시, 비싼 환율과 수수료를 감수하고 전략적 매수를 강행합니다.
+
+    * **📈 시장 기회 (Max 60점):** RSI, VIX, 200일 이동평균선을 분석해 시장의 바겐세일 정도를 수치화합니다. (VIX 교차 검증 적용)
+    * **⚖️ 포트폴리오 밸런스 (Max 30점):** 설정된 목표 비중 대비 현재 비중이 쪼그라든 종목에 가산점을 부여해 우선 매수합니다.
+    * **⏳ 시간 압박 (Max 50점):** 매월 5일 자본 투입 후, 시간이 지날수록 점수가 상승하여 기계적 적립식 매수를 유도합니다.
+    * **📉 환율 페널티 (Max -50점) / 저환율 보너스 (Max +15점):** 기준선(평단×0.15 + 60일평균×0.85)보다 비싸면 감점, 싸면 가점.
+    * **🎯 전술적 타격대(QLD):** 평소엔 방어(SGOV)하다가, 진성 폭락장(VIX 25↑)에만 위성 자금(20%)으로 2배 레버리지를 공격적으로 줍줍합니다.
+    """)
 
 # 탭 구성
 kst = pytz.timezone('Asia/Seoul')
@@ -886,18 +912,33 @@ with tab1:
             asset_df = pd.DataFrame([{"Type": "주식", "Value": total_stock_val_krw}, {"Type": "현금(KRW)", "Value": wallet_data['KRW']}, {"Type": "현금(USD)", "Value": wallet_data['USD'] * krw_rate}])
             asset_df['Percent'] = (asset_df['Value'] / total_asset * 100).round(1).astype(str) + '%'
             base = alt.Chart(asset_df).encode(theta=alt.Theta("Value", stack=True))
-            pie = base.mark_arc(outerRadius=120, innerRadius=60).encode(color=alt.Color("Type"), order=alt.Order("Value", sort="descending"), tooltip=["Type", "Value", "Percent"])
-            text = base.mark_text(radius=140).encode(text=alt.Text("Percent"), order=alt.Order("Value", sort="descending"), color=alt.value("black"))
-            st.altair_chart(pie + text, use_container_width=True)
+            pie = base.mark_arc(outerRadius=118, innerRadius=62, stroke="#050811", strokeWidth=2).encode(
+                color=alt.Color("Type", scale=alt.Scale(range=["#38BDF8", "#10B981", "#818CF8"])),
+                order=alt.Order("Value", sort="descending"),
+                tooltip=["Type", "Value", "Percent"]
+            )
+            text = base.mark_text(radius=138, fontWeight="bold").encode(
+                text=alt.Text("Percent"),
+                order=alt.Order("Value", sort="descending"),
+                color=alt.value("#E2E8F0")
+            )
+            st.altair_chart(style_altair_dark(pie + text), use_container_width=True)
     with c_pie2:
         st.subheader("🥧 종목 비중")
         if asset_details:
             stock_df = pd.DataFrame(asset_details)
             stock_df['Percent'] = (stock_df['가치'] / stock_df['가치'].sum() * 100).round(1).astype(str) + '%'
             base2 = alt.Chart(stock_df).encode(theta=alt.Theta("가치", stack=True))
-            pie2 = base2.mark_arc(outerRadius=120).encode(color=alt.Color("종목"), tooltip=["종목", "가치", "Percent"])
-            text2 = base2.mark_text(radius=140).encode(text=alt.Text("Percent"), order=alt.Order("가치", sort="descending"), color=alt.value("black"))
-            st.altair_chart(pie2 + text2, use_container_width=True)
+            pie2 = base2.mark_arc(outerRadius=118, innerRadius=48, stroke="#050811", strokeWidth=2).encode(
+                color=alt.Color("종목", scale=alt.Scale(range=["#38BDF8", "#818CF8", "#10B981", "#F59E0B", "#F43F5E"])),
+                tooltip=["종목", "가치", "Percent"]
+            )
+            text2 = base2.mark_text(radius=138, fontWeight="bold").encode(
+                text=alt.Text("Percent"),
+                order=alt.Order("가치", sort="descending"),
+                color=alt.value("#E2E8F0")
+            )
+            st.altair_chart(style_altair_dark(pie2 + text2), use_container_width=True)
 
 with tab2:
     st.header("💰 Dividend Snowball Effect")
@@ -913,8 +954,12 @@ with tab2:
     with col_chart:
         st.subheader("📊 월별 배당금 추이")
         if not monthly_div.empty:
-            bar = alt.Chart(monthly_div).mark_bar().encode(x=alt.X('Month', title='월'), y=alt.Y('Net_Dividend', title='배당금 ($)'), tooltip=['Month', 'Net_Dividend'])
-            st.altair_chart(bar, use_container_width=True)
+            bar = alt.Chart(monthly_div).mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, color="#38BDF8").encode(
+                x=alt.X('Month', title='월'),
+                y=alt.Y('Net_Dividend', title='배당금 ($)'),
+                tooltip=['Month', 'Net_Dividend']
+            )
+            st.altair_chart(style_altair_dark(bar), use_container_width=True)
         else: st.info("배당 기록 없음")
     with col_log:
         st.subheader("📝 최근 배당 기록")
@@ -1007,8 +1052,10 @@ with tab4:
         
     if not q_hist.empty:
         q_hist = q_hist.reset_index()
-        chart = alt.Chart(q_hist).mark_line().encode(x='Date', y='RSI', tooltip=['Date', 'RSI']).properties(height=300)
-        st.altair_chart(chart, use_container_width=True)
+        chart = alt.Chart(q_hist).mark_line(color="#38BDF8", strokeWidth=2.4).encode(
+            x='Date', y='RSI', tooltip=['Date', 'RSI']
+        ).properties(height=300)
+        st.altair_chart(style_altair_dark(chart), use_container_width=True)
 
 with tab5:
     st.header(f"👮‍♂️ {current_year}년 세금 지킴이")
@@ -1057,34 +1104,34 @@ with tab6:
             c = alt.Chart(long_df).mark_line(point=True).encode(
                 x='Date', 
                 y='Qty', 
-                color='Ticker', 
+                color=alt.Color('Ticker', scale=alt.Scale(range=["#10B981", "#38BDF8", "#818CF8", "#F59E0B", "#F43F5E"])), 
                 tooltip=['Date', 'Ticker', 'Qty']
             ).interactive()
-            st.altair_chart(c, use_container_width=True)
+            st.altair_chart(style_altair_dark(c), use_container_width=True)
             
         elif chart_opt == "현금 잔고 (KRW vs USD)":
             base = alt.Chart(history_df).encode(x='Date:T')
             
-            line_krw = base.mark_line(color='#1f77b4', point=True).encode(
-                y=alt.Y('Cash_KRW', axis=alt.Axis(title='원화 (KRW)', titleColor='#1f77b4', format=',d')),
+            line_krw = base.mark_line(color='#38BDF8', point=True).encode(
+                y=alt.Y('Cash_KRW', axis=alt.Axis(title='원화 (KRW)', titleColor='#38BDF8', format=',d')),
                 tooltip=['Date', 'Cash_KRW']
             )
             
-            line_usd = base.mark_line(color='#2ca02c', point=True).encode(
-                y=alt.Y('Cash_USD', axis=alt.Axis(title='달러 (USD)', titleColor='#2ca02c', format=',.2f')),
+            line_usd = base.mark_line(color='#10B981', point=True).encode(
+                y=alt.Y('Cash_USD', axis=alt.Axis(title='달러 (USD)', titleColor='#10B981', format=',.2f')),
                 tooltip=['Date', 'Cash_USD']
             )
             
             combined_chart = (line_krw + line_usd).resolve_scale(y='independent').interactive()
-            st.altair_chart(combined_chart, use_container_width=True)
+            st.altair_chart(style_altair_dark(combined_chart), use_container_width=True)
             
         elif chart_opt == "총 투자원금":
-            c = alt.Chart(history_df).mark_line(point=True, color='red').encode(
+            c = alt.Chart(history_df).mark_line(point=True, color='#F43F5E', strokeWidth=2.2).encode(
                 x='Date', 
                 y=alt.Y('Total_Invested', axis=alt.Axis(format=',d')), 
                 tooltip=['Date', 'Total_Invested']
             ).interactive()
-            st.altair_chart(c, use_container_width=True)
+            st.altair_chart(style_altair_dark(c), use_container_width=True)
             
     else: st.info("데이터 부족: 거래 내역이 쌓이면 그래프가 표시됩니다.")
         
@@ -1211,16 +1258,15 @@ with tab8:
                         long_h = h.reset_index().melt('Date', var_name='전략', value_name='평가액')
                         long_h['전략'] = long_h['전략'].map(
                             {'A': 'A. 단순 적립식', 'B': 'B. Aegis 엔진', 'C': 'C. 규칙 없는 인간'})
-                        st.altair_chart(
-                            alt.Chart(long_h).mark_line().encode(
-                                x='Date:T',
-                                y=alt.Y('평가액:Q', axis=alt.Axis(format=',d')),
-                                color=alt.Color('전략:N', scale=alt.Scale(
-                                    domain=['A. 단순 적립식', 'B. Aegis 엔진', 'C. 규칙 없는 인간'],
-                                    range=['#888888', '#ff4b4b', '#4b8bff'])),
-                                tooltip=['Date', '전략', '평가액']
-                            ).properties(height=380).interactive(),
-                            use_container_width=True)
+                        bt_chart = alt.Chart(long_h).mark_line(strokeWidth=2.2).encode(
+                            x='Date:T',
+                            y=alt.Y('평가액:Q', axis=alt.Axis(format=',d')),
+                            color=alt.Color('전략:N', scale=alt.Scale(
+                                domain=['A. 단순 적립식', 'B. Aegis 엔진', 'C. 규칙 없는 인간'],
+                                range=['#94A3B8', '#38BDF8', '#F43F5E'])),
+                            tooltip=['Date', '전략', '평가액']
+                        ).properties(height=380).interactive()
+                        st.altair_chart(style_altair_dark(bt_chart), use_container_width=True)
                 except Exception as e:
                     st.error(f"백테스트 실패: {e}")
 
