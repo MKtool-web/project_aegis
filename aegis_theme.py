@@ -10,288 +10,126 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 
+_AEGIS_THEME_HTML = (
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" />'
+    "<style>"
+    ":root{"
+    "--aegis-bg:#050811;"
+    "--aegis-surface:rgba(13,20,38,0.72);"
+    "--aegis-surface-strong:rgba(15,23,42,0.88);"
+    "--aegis-border:rgba(56,189,248,0.16);"
+    "--aegis-border-hover:rgba(56,189,248,0.42);"
+    "--aegis-cyan:#38BDF8;"
+    "--aegis-cyan-bright:#00E5FF;"
+    "--aegis-indigo:#818CF8;"
+    "--aegis-emerald:#10B981;"
+    "--aegis-amber:#F59E0B;"
+    "--aegis-crimson:#F43F5E;"
+    "--aegis-text:#E2E8F0;"
+    "--aegis-muted:#94A3B8;"
+    "}"
+    ".stApp,[data-testid='stAppViewContainer']{"
+    "background-color:var(--aegis-bg)!important;"
+    "background-image:"
+    "radial-gradient(ellipse 80% 50% at 18% -8%,rgba(56,189,248,0.14),transparent 60%),"
+    "radial-gradient(ellipse 65% 45% at 88% 8%,rgba(99,102,241,0.12),transparent 58%),"
+    "radial-gradient(ellipse 55% 40% at 50% 102%,rgba(16,185,129,0.08),transparent 60%),"
+    "linear-gradient(rgba(56,189,248,0.03) 1px,transparent 1px),"
+    "linear-gradient(90deg,rgba(56,189,248,0.03) 1px,transparent 1px)!important;"
+    "background-size:100% 100%,100% 100%,100% 100%,44px 44px,44px 44px!important;"
+    "background-attachment:fixed!important;"
+    "color:var(--aegis-text)!important;"
+    "font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;"
+    "}"
+    "[data-testid='stHeader']{"
+    "background:rgba(5,8,17,0.68)!important;"
+    "backdrop-filter:blur(12px)!important;"
+    "border-bottom:1px solid rgba(56,189,248,0.08)!important;"
+    "}"
+    ".block-container{padding-top:1.5rem!important;padding-bottom:3rem!important;}"
+    "h1,h2,h3,h4,h5,h6{color:#F8FAFC!important;font-family:'Pretendard',sans-serif!important;letter-spacing:-0.02em!important;}"
+    "p,span,label,li,.stMarkdown{color:var(--aegis-text);}"
+    "[data-testid='stCaptionContainer'],small{color:var(--aegis-muted)!important;}"
+    "hr{border-color:rgba(56,189,248,0.12)!important;margin:1.15rem 0!important;}"
+    "[data-testid='stSidebar']{"
+    "background:linear-gradient(180deg,rgba(8,13,26,0.94) 0%,rgba(5,8,17,0.97) 100%)!important;"
+    "border-right:1px solid rgba(56,189,248,0.14)!important;"
+    "backdrop-filter:blur(20px)!important;"
+    "}"
+    "[data-testid='stSidebar']>div:first-child{background:transparent!important;}"
+    "[data-testid='stSidebar'] [data-testid='stMetric']{padding:12px 14px!important;border-radius:12px!important;}"
+    "[data-testid='stSidebar'] [data-testid='stMetricValue']{font-size:1.25rem!important;}"
+    "[data-testid='stMetric']{"
+    "background:var(--aegis-surface)!important;"
+    "border:1px solid var(--aegis-border)!important;"
+    "border-radius:14px!important;"
+    "padding:16px 18px!important;"
+    "backdrop-filter:blur(16px)!important;"
+    "box-shadow:0 8px 28px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.04)!important;"
+    "transition:transform 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease!important;"
+    "}"
+    "[data-testid='stMetric']:hover{"
+    "transform:translateY(-2px);"
+    "border-color:var(--aegis-border-hover)!important;"
+    "box-shadow:0 12px 32px rgba(0,0,0,0.45),0 0 18px rgba(56,189,248,0.12)!important;"
+    "}"
+    "[data-testid='stMetricLabel']{color:var(--aegis-muted)!important;font-size:0.82rem!important;font-weight:500!important;letter-spacing:0.01em!important;}"
+    "[data-testid='stMetricValue']{color:#F8FAFC!important;font-family:'JetBrains Mono','Pretendard',monospace!important;font-variant-numeric:tabular-nums!important;font-weight:700!important;letter-spacing:-0.02em!important;}"
+    "[data-testid='stMetricDelta']{font-family:'JetBrains Mono',monospace!important;font-variant-numeric:tabular-nums!important;font-size:0.82rem!important;}"
+    "[data-testid='stTabs'] [role='tablist']{"
+    "gap:6px!important;background:rgba(11,17,32,0.72)!important;border:1px solid rgba(56,189,248,0.14)!important;"
+    "border-radius:14px!important;padding:6px!important;backdrop-filter:blur(14px)!important;overflow-x:auto!important;"
+    "}"
+    "[data-testid='stTabs'] [role='tab']{"
+    "border-radius:10px!important;padding:8px 14px!important;color:var(--aegis-muted)!important;font-weight:500!important;"
+    "font-size:0.88rem!important;border:1px solid transparent!important;transition:all 0.18s ease!important;background:transparent!important;"
+    "}"
+    "[data-testid='stTabs'] [role='tab']:hover{color:#F8FAFC!important;background:rgba(56,189,248,0.08)!important;}"
+    "[data-testid='stTabs'] [role='tab'][aria-selected='true']{"
+    "color:#00E5FF!important;background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(99,102,241,0.16))!important;"
+    "border:1px solid rgba(56,189,248,0.38)!important;box-shadow:0 0 16px rgba(56,189,248,0.16)!important;font-weight:600!important;"
+    "}"
+    "[data-testid='stTabs'] [data-baseweb='tab-highlight'],[data-testid='stTabs'] [data-baseweb='tab-border']{display:none!important;}"
+    "[data-testid='stExpander']{background:var(--aegis-surface)!important;border:1px solid var(--aegis-border)!important;border-radius:14px!important;backdrop-filter:blur(14px)!important;overflow:hidden!important;}"
+    "[data-testid='stExpander'] summary{color:#E2E8F0!important;font-weight:600!important;}"
+    "[data-testid='stExpander'] summary:hover{color:#38BDF8!important;}"
+    "[data-testid='stForm']{background:rgba(11,18,34,0.78)!important;border:1px solid rgba(56,189,248,0.16)!important;border-radius:14px!important;padding:16px!important;}"
+    ".stTextInput input,.stNumberInput input,.stDateInput input,.stTextArea textarea,[data-baseweb='select']>div{"
+    "background-color:rgba(8,13,26,0.88)!important;border:1px solid rgba(148,163,184,0.22)!important;border-radius:10px!important;color:#F8FAFC!important;font-family:'Pretendard',sans-serif!important;"
+    "}"
+    ".stTextInput input:focus,.stNumberInput input:focus,.stTextArea textarea:focus{border-color:var(--aegis-cyan)!important;box-shadow:0 0 0 2px rgba(56,189,248,0.20)!important;}"
+    ".stButton>button,.stFormSubmitButton>button{"
+    "background:linear-gradient(135deg,rgba(14,165,233,0.22),rgba(99,102,241,0.22))!important;color:#F8FAFC!important;"
+    "border:1px solid rgba(56,189,248,0.36)!important;border-radius:10px!important;font-weight:600!important;padding:0.5rem 1rem!important;"
+    "transition:all 0.2s ease!important;box-shadow:0 4px 14px rgba(0,0,0,0.25)!important;"
+    "}"
+    ".stButton>button:hover,.stFormSubmitButton>button:hover{"
+    "background:linear-gradient(135deg,rgba(56,189,248,0.36),rgba(99,102,241,0.36))!important;border-color:#00E5FF!important;"
+    "color:#FFFFFF!important;transform:translateY(-1px)!important;box-shadow:0 6px 20px rgba(56,189,248,0.24)!important;"
+    "}"
+    ".stButton>button[kind='primary']{background:linear-gradient(135deg,#0284C7,#0EA5E9)!important;border:1px solid rgba(125,211,252,0.55)!important;color:#FFFFFF!important;}"
+    ".stButton>button[kind='primary']:hover{background:linear-gradient(135deg,#0EA5E9,#38BDF8)!important;box-shadow:0 0 24px rgba(56,189,248,0.40)!important;}"
+    "[data-testid='stAlert']{background:rgba(15,23,42,0.76)!important;border-radius:12px!important;backdrop-filter:blur(12px)!important;border:1px solid rgba(56,189,248,0.22)!important;}"
+    ".stProgress>div>div>div>div{background:linear-gradient(90deg,#0284C7,#38BDF8,#00E5FF)!important;border-radius:999px!important;}"
+    ".stProgress>div>div{background-color:rgba(30,41,59,0.85)!important;border-radius:999px!important;}"
+    "[data-testid='stDataFrame']{background:var(--aegis-surface)!important;border:1px solid var(--aegis-border)!important;border-radius:14px!important;overflow:hidden!important;}"
+    "[data-testid='stDialog'] [role='dialog']{background:rgba(9,14,28,0.96)!important;border:1px solid rgba(56,189,248,0.28)!important;border-radius:18px!important;backdrop-filter:blur(22px)!important;box-shadow:0 24px 64px rgba(0,0,0,0.65)!important;}"
+    "::-webkit-scrollbar{width:7px;height:7px;}"
+    "::-webkit-scrollbar-track{background:rgba(5,8,17,0.5);}"
+    "::-webkit-scrollbar-thumb{background:rgba(56,189,248,0.25);border-radius:999px;}"
+    "::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,0.48);}"
+    ".aegis-login-caption{text-align:center;color:#94A3B8;font-size:0.85rem;letter-spacing:0.08em;text-transform:uppercase;margin-top:-6px;margin-bottom:14px;}"
+    "</style>"
+)
+
+
 def inject_aegis_theme() -> None:
-    """Injects Obsidian Dark Glass CSS across the entire Streamlit app."""
-    st.markdown(
-        """
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
-        <style>
-        :root {
-            --aegis-bg: #050811;
-            --aegis-surface: rgba(13, 20, 38, 0.72);
-            --aegis-surface-strong: rgba(15, 23, 42, 0.88);
-            --aegis-border: rgba(56, 189, 248, 0.16);
-            --aegis-border-hover: rgba(56, 189, 248, 0.42);
-            --aegis-cyan: #38BDF8;
-            --aegis-cyan-bright: #00E5FF;
-            --aegis-indigo: #818CF8;
-            --aegis-emerald: #10B981;
-            --aegis-amber: #F59E0B;
-            --aegis-crimson: #F43F5E;
-            --aegis-text: #E2E8F0;
-            --aegis-muted: #94A3B8;
-        }
-
-        /* 1. Root Atmospheric Obsidian Background + Subtle HUD Grid */
-        .stApp,
-        [data-testid="stAppViewContainer"] {
-            background-color: var(--aegis-bg) !important;
-            background-image:
-                radial-gradient(ellipse 80% 50% at 18% -8%, rgba(56, 189, 248, 0.14), transparent 60%),
-                radial-gradient(ellipse 65% 45% at 88% 8%, rgba(99, 102, 241, 0.12), transparent 58%),
-                radial-gradient(ellipse 55% 40% at 50% 102%, rgba(16, 185, 129, 0.08), transparent 60%),
-                linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px) !important;
-            background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px !important;
-            background-attachment: fixed !important;
-            color: var(--aegis-text) !important;
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-        }
-
-        /* Transparent top header bar */
-        [data-testid="stHeader"] {
-            background: rgba(5, 8, 17, 0.68) !important;
-            backdrop-filter: blur(12px) !important;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.08) !important;
-        }
-
-        /* Main block spacing */
-        .block-container {
-            padding-top: 1.5rem !important;
-            padding-bottom: 3rem !important;
-        }
-
-        /* 2. Typography */
-        h1, h2, h3, h4, h5, h6 {
-            color: #F8FAFC !important;
-            font-family: 'Pretendard', sans-serif !important;
-            letter-spacing: -0.02em !important;
-        }
-        p, span, label, li, .stMarkdown {
-            color: var(--aegis-text);
-        }
-        [data-testid="stCaptionContainer"], small {
-            color: var(--aegis-muted) !important;
-        }
-        hr {
-            border-color: rgba(56, 189, 248, 0.12) !important;
-            margin: 1.15rem 0 !important;
-        }
-
-        /* 3. Frosted Obsidian Sidebar */
-        [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, rgba(8, 13, 26, 0.94) 0%, rgba(5, 8, 17, 0.97) 100%) !important;
-            border-right: 1px solid rgba(56, 189, 248, 0.14) !important;
-            backdrop-filter: blur(20px) !important;
-        }
-        [data-testid="stSidebar"] > div:first-child {
-            background: transparent !important;
-        }
-        [data-testid="stSidebar"] [data-testid="stMetric"] {
-            padding: 12px 14px !important;
-            border-radius: 12px !important;
-        }
-        [data-testid="stSidebar"] [data-testid="stMetricValue"] {
-            font-size: 1.25rem !important;
-        }
-
-        /* 4. Frosted Glass Metric Cards */
-        [data-testid="stMetric"] {
-            background: var(--aegis-surface) !important;
-            border: 1px solid var(--aegis-border) !important;
-            border-radius: 14px !important;
-            padding: 16px 18px !important;
-            backdrop-filter: blur(16px) !important;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-        }
-        [data-testid="stMetric"]:hover {
-            transform: translateY(-2px);
-            border-color: var(--aegis-border-hover) !important;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.12) !important;
-        }
-        [data-testid="stMetricLabel"] {
-            color: var(--aegis-muted) !important;
-            font-size: 0.82rem !important;
-            font-weight: 500 !important;
-            letter-spacing: 0.01em !important;
-        }
-        [data-testid="stMetricValue"] {
-            color: #F8FAFC !important;
-            font-family: 'JetBrains Mono', 'Pretendard', monospace !important;
-            font-variant-numeric: tabular-nums !important;
-            font-weight: 700 !important;
-            letter-spacing: -0.02em !important;
-        }
-        [data-testid="stMetricDelta"] {
-            font-family: 'JetBrains Mono', monospace !important;
-            font-variant-numeric: tabular-nums !important;
-            font-size: 0.82rem !important;
-        }
-
-        /* 5. Tactical Pill Tabs */
-        [data-testid="stTabs"] [role="tablist"] {
-            gap: 6px !important;
-            background: rgba(11, 17, 32, 0.72) !important;
-            border: 1px solid rgba(56, 189, 248, 0.14) !important;
-            border-radius: 14px !important;
-            padding: 6px !important;
-            backdrop-filter: blur(14px) !important;
-            overflow-x: auto !important;
-        }
-        [data-testid="stTabs"] [role="tab"] {
-            border-radius: 10px !important;
-            padding: 8px 14px !important;
-            color: var(--aegis-muted) !important;
-            font-weight: 500 !important;
-            font-size: 0.88rem !important;
-            border: 1px solid transparent !important;
-            transition: all 0.18s ease !important;
-            background: transparent !important;
-        }
-        [data-testid="stTabs"] [role="tab"]:hover {
-            color: #F8FAFC !important;
-            background: rgba(56, 189, 248, 0.08) !important;
-        }
-        [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
-            color: #00E5FF !important;
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.16)) !important;
-            border: 1px solid rgba(56, 189, 248, 0.38) !important;
-            box-shadow: 0 0 16px rgba(56, 189, 248, 0.16) !important;
-            font-weight: 600 !important;
-        }
-        [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-            display: none !important;
-        }
-        [data-testid="stTabs"] [data-baseweb="tab-border"] {
-            display: none !important;
-        }
-
-        /* 6. Expander & Form Glass Containers */
-        [data-testid="stExpander"] {
-            background: var(--aegis-surface) !important;
-            border: 1px solid var(--aegis-border) !important;
-            border-radius: 14px !important;
-            backdrop-filter: blur(14px) !important;
-            overflow: hidden !important;
-        }
-        [data-testid="stExpander"] summary {
-            color: #E2E8F0 !important;
-            font-weight: 600 !important;
-        }
-        [data-testid="stExpander"] summary:hover {
-            color: #38BDF8 !important;
-        }
-        [data-testid="stForm"] {
-            background: rgba(11, 18, 34, 0.78) !important;
-            border: 1px solid rgba(56, 189, 248, 0.16) !important;
-            border-radius: 14px !important;
-            padding: 16px !important;
-        }
-
-        /* 7. Inputs, Selects, Textareas */
-        .stTextInput input,
-        .stNumberInput input,
-        .stDateInput input,
-        .stTextArea textarea,
-        [data-baseweb="select"] > div {
-            background-color: rgba(8, 13, 26, 0.88) !important;
-            border: 1px solid rgba(148, 163, 184, 0.22) !important;
-            border-radius: 10px !important;
-            color: #F8FAFC !important;
-            font-family: 'Pretendard', sans-serif !important;
-        }
-        .stTextInput input:focus,
-        .stNumberInput input:focus,
-        .stTextArea textarea:focus {
-            border-color: var(--aegis-cyan) !important;
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.20) !important;
-        }
-
-        /* 8. Buttons */
-        .stButton > button,
-        .stFormSubmitButton > button {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22)) !important;
-            color: #F8FAFC !important;
-            border: 1px solid rgba(56, 189, 248, 0.36) !important;
-            border-radius: 10px !important;
-            font-weight: 600 !important;
-            padding: 0.5rem 1rem !important;
-            transition: all 0.2s ease !important;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
-        }
-        .stButton > button:hover,
-        .stFormSubmitButton > button:hover {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(99, 102, 241, 0.36)) !important;
-            border-color: #00E5FF !important;
-            color: #FFFFFF !important;
-            transform: translateY(-1px) !important;
-            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.24) !important;
-        }
-        .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #0284C7, #0EA5E9) !important;
-            border: 1px solid rgba(125, 211, 252, 0.55) !important;
-            color: #FFFFFF !important;
-        }
-        .stButton > button[kind="primary"]:hover {
-            background: linear-gradient(135deg, #0EA5E9, #38BDF8) !important;
-            box-shadow: 0 0 24px rgba(56, 189, 248, 0.40) !important;
-        }
-
-        /* 9. Alerts (Info / Success / Warning / Error) */
-        [data-testid="stAlert"] {
-            background: rgba(15, 23, 42, 0.76) !important;
-            border-radius: 12px !important;
-            backdrop-filter: blur(12px) !important;
-            border: 1px solid rgba(56, 189, 248, 0.22) !important;
-        }
-
-        /* 10. Progress Bars & Dataframes */
-        .stProgress > div > div > div > div {
-            background: linear-gradient(90deg, #0284C7, #38BDF8, #00E5FF) !important;
-            border-radius: 999px !important;
-        }
-        .stProgress > div > div {
-            background-color: rgba(30, 41, 59, 0.85) !important;
-            border-radius: 999px !important;
-        }
-        [data-testid="stDataFrame"] {
-            background: var(--aegis-surface) !important;
-            border: 1px solid var(--aegis-border) !important;
-            border-radius: 14px !important;
-            overflow: hidden !important;
-        }
-
-        /* 11. Dialog (Strategy Guide Modal) */
-        [data-testid="stDialog"] [role="dialog"] {
-            background: rgba(9, 14, 28, 0.96) !important;
-            border: 1px solid rgba(56, 189, 248, 0.28) !important;
-            border-radius: 18px !important;
-            backdrop-filter: blur(22px) !important;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65) !important;
-        }
-
-        /* 12. Subtle Scrollbar */
-        ::-webkit-scrollbar { width: 7px; height: 7px; }
-        ::-webkit-scrollbar-track { background: rgba(5, 8, 17, 0.5); }
-        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.25); border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.48); }
-
-        /* Login Card Wrapper */
-        .aegis-login-caption {
-            text-align: center;
-            color: #94A3B8;
-            font-size: 0.85rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-top: -6px;
-            margin-bottom: 14px;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    """Injects Obsidian Dark Glass CSS without Markdown parser interference."""
+    if hasattr(st, "html"):
+        st.html(_AEGIS_THEME_HTML)
+    else:
+        st.markdown(_AEGIS_THEME_HTML, unsafe_allow_html=True)
 
 
 def style_altair_dark(chart):
@@ -878,7 +716,6 @@ def render_aegis_3d_hero(
             mesh.rotation.y = spec.tiltY;
             root.add(mesh);
 
-            // Orbiting node bead for active allocations
             let node = null;
             if (w > 0) {{
               node = new THREE.Mesh(
